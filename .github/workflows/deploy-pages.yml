@@ -1,0 +1,59 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble static site
+        run: |
+          mkdir -p dist
+          cp -r E-Commerce/E-Commerce/wwwroot/. dist/
+          touch dist/.nojekyll
+          API_URL="${{ vars.VITE_API_BASE_URL }}"
+          API_URL="${API_URL%/}"
+          if [ -z "$API_URL" ]; then
+            echo "VITE_API_BASE_URL is not set - deploying in browser preview mode." >> "$GITHUB_STEP_SUMMARY"
+            DEMO=true
+          else
+            echo "Frontend will call the API at $API_URL" >> "$GITHUB_STEP_SUMMARY"
+            DEMO=false
+          fi
+          cat > dist/config.js <<EOF
+          window.NOVA_CONFIG = {
+              apiBaseUrl: "$API_URL",
+              demo: $DEMO
+          };
+          EOF
+          cat dist/config.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

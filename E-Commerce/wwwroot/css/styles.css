@@ -85,6 +85,18 @@ h1, h2, h3, h4, p { margin: 0; }
     background: rgba(233, 229, 221, .5);
 }
 
+.demo-banner {
+    background: #fdf3d8;
+    color: #5c4408;
+    border-bottom: 1px solid #ecd9a4;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.55;
+    padding: 9px 16px;
+    text-align: center;
+}
+.demo-banner strong { font-weight: 800; }
+
 .site-header {
     position: sticky;
     top: 0;

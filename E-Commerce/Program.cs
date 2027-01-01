@@ -3,8 +3,10 @@ using E_Commerce.Models;
 using E_Commerce.Repositories;
 using E_Commerce.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
@@ -19,8 +21,45 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
+
+// Local development uses SQL Server. Container/free hosting can point
+// DefaultConnection at SQLite (e.g. "Data Source=/tmp/ecommerce.db").
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+var useSqlite = connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase)
+    && !connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase)
+    && !connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase)
+    && !connectionString.Contains("Trusted_Connection", StringComparison.OrdinalIgnoreCase)
+    && !connectionString.Contains("User Id=", StringComparison.OrdinalIgnoreCase);
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (useSqlite)
+    {
+        options.UseSqlite(connectionString);
+    }
+    else
+    {
+        options.UseSqlServer(connectionString);
+    }
+
+    // The single migration is provider-agnostic; provider annotations differ
+    // between SQL Server and SQLite, which is not an actual model change.
+    options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+});
+
+// CORS for a separately hosted frontend (GitHub Pages, etc.)
+var allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
+    .Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+        }
+    });
+});
 
 // 2. Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -92,17 +131,37 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// SQL Server uses the generated migrations; the SQLite deployment option
+// builds its schema straight from the model on first start.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    if (useSqlite)
+    {
+        await db.Database.EnsureCreatedAsync();
+    }
+    else
+    {
+        await db.Database.MigrateAsync();
+    }
+}
+
 // Seed Roles, default Admin account and demo catalog
 await DbSeeder.SeedAsync(app.Services, builder.Configuration);
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Respect X-Forwarded-* headers from reverse proxies (Railway, Render, IIS, ...)
+app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+// Configure the HTTP request pipeline.
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 // Serve the storefront frontend from wwwroot
 app.UseDefaultFiles();

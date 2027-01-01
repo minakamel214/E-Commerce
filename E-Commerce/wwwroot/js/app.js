@@ -8,7 +8,7 @@
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-    const FALLBACK_IMG = '/images/products/placeholder.svg';
+    const FALLBACK_IMG = 'images/products/placeholder.svg';
     const ORDER_STATUSES = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
     const icon = {
@@ -72,7 +72,7 @@
     }
 
     function productImage(product) {
-        return (product && product.imageUrl) ? product.imageUrl : FALLBACK_IMG;
+        return (product && product.imageUrl) ? API.assetUrl(product.imageUrl) : FALLBACK_IMG;
     }
 
     function imgOfProductId(productId) {
@@ -375,9 +375,9 @@
                 '</div>' +
                 '<div class="hero-visual" aria-hidden="true">' +
                     '<div class="hero-blob"></div>' +
-                    '<div class="hero-card hero-card-main"><img src="/images/products/headphones.svg" alt=""></div>' +
-                    '<div class="hero-card hero-card-sm hero-card-a"><img src="/images/products/smartwatch.svg" alt=""></div>' +
-                    '<div class="hero-card hero-card-sm hero-card-b"><img src="/images/products/sneaker.svg" alt=""></div>' +
+                    '<div class="hero-card hero-card-main"><img src="images/products/headphones.svg" alt=""></div>' +
+                    '<div class="hero-card hero-card-sm hero-card-a"><img src="images/products/smartwatch.svg" alt=""></div>' +
+                    '<div class="hero-card hero-card-sm hero-card-b"><img src="images/products/sneaker.svg" alt=""></div>' +
                     '<div class="hero-badge">' + icon.truck + '<div><strong>Free shipping</strong><span>On orders over EGP 2,000</span></div></div>' +
                 '</div>' +
             '</div>' +
@@ -919,7 +919,7 @@
             html += '<div class="drawer-body">';
             items.forEach((item) => {
                 html += '<div class="cart-item">' +
-                    '<div class="cart-item-img"><img src="' + escapeHtml(item.imageUrl || imgOfProductId(item.productId)) + '" alt="' + escapeHtml(item.productName) + '" onerror="this.src=\'' + FALLBACK_IMG + '\'"></div>' +
+                    '<div class="cart-item-img"><img src="' + escapeHtml(API.assetUrl(item.imageUrl) || imgOfProductId(item.productId)) + '" alt="' + escapeHtml(item.productName) + '" onerror="this.src=\'' + FALLBACK_IMG + '\'"></div>' +
                     '<div class="cart-item-info">' +
                         '<strong>' + escapeHtml(item.productName) + '</strong>' +
                         '<span class="cart-unit">' + formatMoney(item.price) + ' each</span>' +
@@ -1663,10 +1663,27 @@
         });
     }
 
+    function applyRuntimeConfig() {
+        const swaggerLink = $('#swaggerLink');
+        if (API.isDemo()) {
+            const banner = document.createElement('div');
+            banner.className = 'demo-banner';
+            banner.id = 'demoBanner';
+            banner.innerHTML = '<strong>Preview mode</strong> — this static demo keeps its catalog, cart, orders and accounts in your browser only. ' +
+                'Sign in with <strong>admin@ecommerce.com</strong> / <strong>Admin@123</strong> to explore the admin dashboard.';
+            const header = $('#siteHeader');
+            if (header && header.parentNode) header.parentNode.insertBefore(banner, header);
+            if (swaggerLink) swaggerLink.hidden = true;
+        } else if (API.apiBaseUrl && swaggerLink) {
+            swaggerLink.href = API.apiBaseUrl + '/swagger';
+        }
+    }
+
     async function init() {
         const yearEl = $('#year');
         if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+        applyRuntimeConfig();
         refreshAuthFlags();
         updateAuthUi();
         bindGlobalEvents();

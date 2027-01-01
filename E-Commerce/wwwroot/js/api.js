@@ -3,6 +3,10 @@
     'use strict';
 
     const STORAGE_KEY = 'nova_auth';
+    const CONFIG = window.NOVA_CONFIG || {};
+    const API_BASE = String(CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+    const DEMO = CONFIG.demo === true || CONFIG.apiBaseUrl === 'demo' ||
+        /[?&]demo=1(&|$)/.test(location.search || '');
 
     function readAuth() {
         try {
@@ -38,17 +42,40 @@
         return payload.message || payload.title || payload.detail || fallback;
     }
 
+    /* Product images are bundled with the frontend under images/products/.
+     * Rewrite root-relative "/images/..." paths to page-relative URLs so the
+     * same build works at "/" (API wwwroot) and "/E-Commerce/" (GitHub Pages). */
+    function assetUrl(url) {
+        if (!url) return url;
+        const value = String(url);
+        if (/^(https?:)?\/\//i.test(value) || /^data:/i.test(value)) return value;
+        if (value.indexOf('/images/') === 0) return value.slice(1);
+        if (API_BASE && value.charAt(0) === '/') return API_BASE + value;
+        return value;
+    }
+
     async function request(path, options = {}) {
         const { method = 'GET', body, anonymous = false } = options;
+
+        if (DEMO && window.NovaDemo) {
+            return window.NovaDemo.handle(path, {
+                method,
+                body,
+                auth: anonymous ? null : readAuth()
+            });
+        }
+
         const headers = { Accept: 'application/json' };
         const auth = readAuth();
 
         if (body !== undefined) headers['Content-Type'] = 'application/json';
         if (!anonymous && auth && auth.token) headers.Authorization = 'Bearer ' + auth.token;
 
+        const url = /^https?:\/\//i.test(path) ? path : API_BASE + path;
+
         let response;
         try {
-            response = await fetch(path, {
+            response = await fetch(url, {
                 method,
                 headers,
                 body: body !== undefined ? JSON.stringify(body) : undefined
@@ -78,6 +105,11 @@
     }
 
     const API = {
+        // Runtime info
+        apiBaseUrl: API_BASE,
+        isDemo: () => DEMO,
+        assetUrl,
+
         // Auth
         getAuth: readAuth,
         setAuth: writeAuth,
