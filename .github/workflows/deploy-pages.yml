@@ -42,6 +42,18 @@ jobs:
           EOF
           cat dist/config.js
 
+          # Cache-bust static assets with the commit SHA so returning visitors
+          # pick up new JS/CSS immediately after a deploy.
+          SHA="${GITHUB_SHA::7}"
+          sed -i \
+            -e "s|css/styles.css|css/styles.css?v=$SHA|" \
+            -e "s|config.js\"|config.js?v=$SHA\"|" \
+            -e "s|js/demo-api.js|js/demo-api.js?v=$SHA|" \
+            -e "s|js/api.js|js/api.js?v=$SHA|" \
+            -e "s|js/app.js|js/app.js?v=$SHA|" \
+            dist/index.html
+          grep -n "?v=" dist/index.html
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
