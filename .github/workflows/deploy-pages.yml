@@ -23,7 +23,7 @@ jobs:
       - name: Assemble static site
         run: |
           mkdir -p dist
-          cp -r E-Commerce/E-Commerce/wwwroot/. dist/
+          cp -r E-Commerce/wwwroot/. dist/
           touch dist/.nojekyll
           API_URL="${{ vars.VITE_API_BASE_URL }}"
           API_URL="${API_URL%/}"

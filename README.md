@@ -83,7 +83,7 @@ The provider is selected automatically: strings containing `Data Source=` and no
 
 ### 2. Run
 ```bash
-cd E-Commerce/E-Commerce
+cd E-Commerce
 dotnet run --launch-profile http
 ```
 On startup the app applies pending EF migrations (SQL Server) or creates the schema (SQLite), then seeds roles, the admin account and the demo catalog if the database is empty.
@@ -194,7 +194,7 @@ E-Commerce/
 
 ### Frontend → GitHub Pages (already configured)
 
-`.github/workflows/deploy-pages.yml` publishes `E-Commerce/E-Commerce/wwwroot` on every push to `main` (and on manual **Run workflow**).
+`.github/workflows/deploy-pages.yml` publishes `E-Commerce/wwwroot` on every push to `main` (and on manual **Run workflow**).
 
 1. Repo **Settings → Pages → Build and deployment → Source**: `GitHub Actions` (already enabled).
 2. Optional repo **Settings → Secrets and variables → Actions → Variables**:
@@ -206,11 +206,11 @@ The frontend uses relative asset paths and hash routing, so it works under the `
 
 ### API → Railway (free plan, Docker + SQLite)
 
-The API is container-ready (`E-Commerce/E-Commerce/Dockerfile`):
+The API is container-ready (`E-Commerce/Dockerfile`):
 
 1. On [Railway](https://railway.app): **New Project → Deploy from GitHub repo → `minakamel214/E-Commerce`**.
 2. Service **Settings**:
-   - **Root Directory**: `E-Commerce/E-Commerce`
+   - **Root Directory**: `E-Commerce`
    - **Build**: Dockerfile (auto-detected)
 3. **Variables** (all optional — the image already defaults sensibly):
 
@@ -228,7 +228,7 @@ The API is container-ready (`E-Commerce/E-Commerce/Dockerfile`):
 
 > **Free-tier note:** Railway's free plan gives ephemeral storage unless a volume is attached, so without a volume the SQLite database resets to the seeded catalog + admin on each redeploy. The API also serves the storefront at its own root URL, so `https://<api-domain>/` works standalone too.
 
-Other Docker-friendly hosts (Render, Fly.io, etc.) work the same way: build context `E-Commerce/E-Commerce`, port `8080` (from `ASPNETCORE_HTTP_PORTS`), SQLite connection string in `ConnectionStrings__DefaultConnection`.
+Other Docker-friendly hosts (Render, Fly.io, etc.) work the same way: build context `E-Commerce`, port `8080` (from `ASPNETCORE_HTTP_PORTS`), SQLite connection string in `ConnectionStrings__DefaultConnection`.
 
 ---
 
