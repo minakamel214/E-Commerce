@@ -1,0 +1,51 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio / user files
+.vs/
+*.user
+*.rsuser
+*.suo
+*.sln.docstates
+*.userosscache
+*.sln.ide/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+
+## Test results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+
+## Publish output
+publish/
+publishoutput/
+*.publishsettings
+
+## Node (if tooling is added later)
+node_modules/
+npm-debug.log*
+
+## OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+## Local secrets
+appsettings.*.local.json
+*.pfx
+*.p12
