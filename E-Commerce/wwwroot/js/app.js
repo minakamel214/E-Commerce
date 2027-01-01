@@ -1092,7 +1092,7 @@
             '<div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>' +
             '<button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">' + icon.user + '<span>Sign in</span></button>' +
             '<div class="demo-box">' +
-                '<div><strong>Admin demo account</strong><span>admin@ecommerce.com · Admin@123</span></div>' +
+                '<div><strong>Admin demo account</strong><span>Explore the admin dashboard with one click</span></div>' +
                 '<button type="button" class="btn btn-ghost btn-sm" id="fillAdmin">Use admin</button>' +
             '</div>' +
             '<p class="auth-switch">New to NOVA? <a href="#/register">Create an account</a></p>' +
@@ -1669,8 +1669,7 @@
             const banner = document.createElement('div');
             banner.className = 'demo-banner';
             banner.id = 'demoBanner';
-            banner.innerHTML = '<strong>Preview mode</strong> — this static demo keeps its catalog, cart, orders and accounts in your browser only. ' +
-                'Sign in with <strong>admin@ecommerce.com</strong> / <strong>Admin@123</strong> to explore the admin dashboard.';
+            banner.innerHTML = '<strong>Preview mode</strong> — demo data is saved in your browser only.';
             const header = $('#siteHeader');
             if (header && header.parentNode) header.parentNode.insertBefore(banner, header);
             if (swaggerLink) swaggerLink.hidden = true;
